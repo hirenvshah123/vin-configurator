@@ -117,7 +117,25 @@ var VinCore = (function () {
     return out;
   }
 
-  return { index: index, planNewLine: planNewLine, optionalChoices: optionalChoices, planAddOption: planAddOption,
+  function money(n) { return "$" + Math.round(Math.abs(n)).toLocaleString("en-US"); }
+  function signed(n) { return n === 0 ? "$0" : (n > 0 ? "+" : "-") + money(n); }
+  var SEP = "   ·   ";
+  function optByLabel(cat, bundle, group, label) {
+    return cat.rows.filter(function (r) { return r.bundle === bundle && r.group === group && r.label === label; })[0] || null;
+  }
+  // "Other choices" text for an option row: every other option in its group, priced vs the current one
+  function otherChoicesText(cat, bundle, group, currentLabel) {
+    var cur = optByLabel(cat, bundle, group, currentLabel);
+    if (!cur) return "";
+    return optionsOf(cat, bundle, group).filter(function (o) { return o.option !== cur.option; })
+      .map(function (o) { return o.name + " " + signed(o.price - cur.price); }).join(SEP);
+  }
+  // "Available" text for a bundle row: optional items not yet on the quote under it
+  function availableText(cat, bundleCode, picked) {
+    return optionalChoices(cat, bundleCode, picked).map(function (o) { return "+ " + o.name + " " + money(o.price); }).join(SEP);
+  }
+
+  return { index: index, otherChoicesText: otherChoicesText, availableText: availableText, planNewLine: planNewLine, optionalChoices: optionalChoices, planAddOption: planAddOption,
            rootByName: rootByName, rootByCode: rootByCode, groupsOf: groupsOf, fill: fill };
 })();
 if (typeof module !== "undefined") module.exports = VinCore;

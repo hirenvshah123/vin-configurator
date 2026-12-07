@@ -18,7 +18,8 @@ Office.onReady(function () {
     q.onChanged.add(onChanged);
     q.onSelectionChanged.add(onSelection);
     return ctx.sync();
-  }).then(function () { status("Ready. Pick a product in the Item column on the first empty row."); })
+  }).then(function () { return Excel.run(refreshChoices); })
+    .then(function () { status("Ready. Pick a product in the Item column on the first empty row."); })
     .catch(fail);
 });
 
@@ -39,6 +40,8 @@ function readGrid(ctx, q) {
 
 function onChanged(e) {
   if (busy || e.changeType !== "RangeEdited") return;
+  var c = /^C(\d+)$/.exec(e.address);
+  if (c && Number(c[1]) >= T.R0) { busy = true; Excel.run(refreshChoices).catch(fail).then(function () { busy = false; }); return; }
   var m = /^B(\d+)$/.exec(e.address);                     // single cell in column B
   if (!m) return;
   var row = Number(m[1]);
@@ -57,10 +60,38 @@ function onChanged(e) {
         if (!plan) { status('"' + item + '" is not in the catalog.'); return; }
         var n = nextLineNumber(g);
         return writePlan(ctx, q, row, plan, null, { top: "B" + n, insertBefore: plan.length - 1 })
+          .then(function () { return refreshChoices(ctx); })
           .then(function () { status(item + " added with " + (plan.length - 1) + " option row(s). Change any option in Selection (▼)."); });
       });
     });
   }).catch(fail).then(function () { busy = false; });
+}
+
+// Write column G ("Other choices" / "available") as plain text for every grid row - works on every Excel version.
+function refreshChoices(ctx) {
+  var q = ctx.workbook.worksheets.getItem("Quote");
+  return loadCatalog(ctx).then(function () { return readGrid(ctx, q); }).then(function (g) {
+    var last = T.R0 - 1;
+    for (var i = T.R0 - 1; i < g.length; i++) if (g[i][COLS.K - 1]) last = i + 1;
+    if (last < T.R0) return;
+    var out = [];
+    for (var r = T.R0; r <= last; r++) {
+      var v = g[r - 1], K = String(v[COLS.K - 1] || ""), L = String(v[COLS.L - 1] || ""), C = String(v[2] || ""),
+          M = String(v[COLS.M - 1] || ""), key = String(v[COLS.I - 1] || ""), text = "";
+      if (K) {
+        if (VinCore.groupsOf(catalog, M).length) {                       // a bundle row: list what can still be added
+          var picked = {};
+          g.forEach(function (w) { if (String(w[COLS.J - 1]) === key) { var gk = String(w[COLS.L - 1]); (picked[gk] = picked[gk] || []).push(String(w[COLS.M - 1])); } });
+          text = VinCore.availableText(catalog, M, picked);
+        } else if (L !== "ROOT") {
+          text = VinCore.otherChoicesText(catalog, K, L, C);
+        }
+      }
+      out.push([text]);
+    }
+    q.getRange("G" + T.R0 + ":G" + last).values = out;
+    return ctx.sync();
+  });
 }
 
 // Remove the rows of a top-level line (its row stays, emptied, if it was edited in place).
@@ -99,7 +130,10 @@ function writePlan(ctx, q, start, plan, parentRowForMinus1, opts) {
   plan.forEach(function (p, i) {
     var r = start + i; rowOf[i] = r;
     var parentRow = p.parent === -1 ? parentRowForMinus1 : (p.parent === null ? 0 : rowOf[p.parent]);
-    VinCore.fill(T[p.template], r, parentRow).forEach(function (cf) { q.getRange(cf[0] + r).formulas = [[cf[1]]]; });
+    VinCore.fill(T[p.template], r, parentRow).forEach(function (cf) {
+      if (cf[0] === "G") return;                                   // column G is written as text by refreshChoices
+      q.getRange(cf[0] + r).formulas = [[cf[1]]];
+    });
     q.getRange("B" + r).values = [[p.B]];
     q.getRange("C" + r).values = [[p.C]];
     q.getRange("K" + r).values = [[p.K]];
@@ -170,7 +204,7 @@ function addOptional(group, option) {
       var at = s.lastRow + 1;
       q.getRange(at + ":" + (at + plan.length - 1)).insert(Excel.InsertShiftDirection.down);
       return writePlan(ctx, q, at, plan, s.bundle.row, { insertBefore: 0 });
-    });
+    }).then(function () { return refreshChoices(ctx); });
   }).then(function () { status("Added to " + s.bundle.name + "."); })
     .catch(fail).then(function () { busy = false; });
 }
