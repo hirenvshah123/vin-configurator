@@ -135,7 +135,39 @@ var VinCore = (function () {
     return optionalChoices(cat, bundleCode, picked).map(function (o) { return "+ " + o.name + " " + money(o.price); }).join(SEP);
   }
 
-  return { index: index, otherChoicesText: otherChoicesText, availableText: availableText, planNewLine: planNewLine, optionalChoices: optionalChoices, planAddOption: planAddOption,
+  // Build the Place Sales Transaction request from the Quote grid (values of columns A..V, row 1 first).
+  // One QuoteLineItem per grid row, one QuoteLineRelationship per option row (linked to its own parent).
+  // Returns {payload, lines, problems}. problems lists rule violations / missing data; do not send if non-empty.
+  function buildPst(grid, r0, quoteId) {
+    var c = function (L) { return L.charCodeAt(0) - 65; };
+    var ref = function (k) { return "ref_" + String(k).replace(/[\/\-]/g, "_"); };
+    var lines = [], rels = [], problems = [];
+    for (var i = r0 - 1; i < grid.length; i++) {
+      var v = grid[i], key = String(v[c("I")] || "");
+      if (!key || !v[c("M")]) continue;
+      var name = String(v[c("B")] || "").replace(/^[\s\u2514]+/, "") + " / " + String(v[c("C")] || "").split("  \u00b7")[0];
+      if (v[c("V")]) problems.push("Row " + (i + 1) + " (" + name + "): " + v[c("V")]);
+      if (!v[c("N")] || !v[c("O")]) problems.push("Row " + (i + 1) + " (" + name + "): not found in catalog");
+      lines.push({ referenceId: ref(key), record: { attributes: { type: "QuoteLineItem", method: "POST" },
+        QuoteId: "@{refQuote.id}", Product2Id: v[c("N")], PricebookEntryId: v[c("O")],
+        Quantity: Number(v[c("D")]) || 1, UnitPrice: Number(v[c("E")]) || 0 } });
+      var parent = String(v[c("J")] || "");
+      if (parent) rels.push({ referenceId: "rel" + ref(key).slice(3), record: { attributes: { type: "QuoteLineRelationship", method: "POST" },
+        MainQuoteLineId: "@{" + ref(parent) + ".id}", AssociatedQuoteLineId: "@{" + ref(key) + ".id}",
+        ProductRelatedComponentId: v[c("P")], ProductRelationshipTypeId: v[c("Q")],
+        AssociatedQuoteLinePricing: (v[c("R")] === true || v[c("R")] === 1 || String(v[c("R")]).toUpperCase() === "TRUE") ? "IncludedInBundlePrice" : "NotIncludedInBundlePrice",
+        AssociatedQuantScaleMethod: "Proportional" } });
+    }
+    if (!lines.length) problems.push("The quote grid is empty.");
+    var recs = [{ referenceId: "refQuote", record: { attributes: { type: "Quote", method: "PATCH", id: quoteId } } }].concat(lines, rels);
+    return { lines: lines.length, problems: problems, payload: {
+      pricingPref: "System", taxPref: "Skip",
+      configurationPref: { configurationMethod: "Skip", configurationOptions: { validateProductCatalog: true,
+        validateAmendRenewCancel: true, executeConfigurationRules: true, addDefaultConfiguration: false } },
+      graph: { graphId: "vinExcelImport", records: recs } } };
+  }
+
+  return { buildPst: buildPst, index: index, otherChoicesText: otherChoicesText, availableText: availableText, planNewLine: planNewLine, optionalChoices: optionalChoices, planAddOption: planAddOption,
            rootByName: rootByName, rootByCode: rootByCode, groupsOf: groupsOf, fill: fill };
 })();
 if (typeof module !== "undefined") module.exports = VinCore;

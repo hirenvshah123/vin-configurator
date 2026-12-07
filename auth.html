@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Salesforce sign-in</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <style>body { font-family: Segoe UI, Arial, sans-serif; font-size: 14px; margin: 24px; color: #1f2937; }</style>
+</head>
+<body>
+  <p id="msg">Connecting to Salesforce…</p>
+  <script>
+    // Step 1 (opened by the panel with ?start=1): go to the Salesforce sign-in page.
+    // Step 2 (Salesforce sends the browser back here with ?code=...): hand the one-time code to the panel.
+    var q = new URLSearchParams(location.search);
+    if (q.get("start")) {
+      var u = new URL(q.get("login") + "/services/oauth2/authorize");
+      u.searchParams.set("response_type", "code");
+      u.searchParams.set("client_id", q.get("client_id"));
+      u.searchParams.set("redirect_uri", location.origin + location.pathname);
+      u.searchParams.set("code_challenge", q.get("challenge"));
+      u.searchParams.set("code_challenge_method", "S256");
+      u.searchParams.set("state", q.get("state"));
+      u.searchParams.set("scope", "api refresh_token");
+      location.replace(u.toString());
+    } else {
+      Office.onReady(function () {
+        var out = { code: q.get("code"), state: q.get("state"), error: q.get("error"), error_description: q.get("error_description") };
+        document.getElementById("msg").textContent = out.code ? "Signed in. You can close this window." : "Sign-in failed: " + (out.error_description || out.error);
+        Office.context.ui.messageParent(JSON.stringify(out));
+      });
+    }
+  </script>
+</body>
+</html>

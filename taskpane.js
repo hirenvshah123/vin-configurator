@@ -13,6 +13,7 @@ Office.onReady(function () {
   // open this panel automatically whenever this workbook is opened again
   Office.context.document.settings.set("Office.AutoShowTaskpaneWithDocument", true);
   Office.context.document.settings.saveAsync();
+  document.getElementById("send").onclick = sendToSalesforce;
   Excel.run(function (ctx) {
     var q = ctx.workbook.worksheets.getItem("Quote");
     q.onChanged.add(onChanged);
@@ -229,3 +230,131 @@ function render(sel, choices) {
 function status(t) { document.getElementById("status").textContent = t; }
 function fail(err) { status("Error: " + (err && err.message ? err.message : err)); console.error(err); busy = false; }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+// ---------- Send to Salesforce (option A: the panel creates the quote, then shows its number in the sheet)
+var SF = {
+  login: "https://hsrlm.my.salesforce.com",
+  clientId: "3MVG9Gm6vbdjgMWRZbFzmgIqqj6KzY0Sx134hAzsnXfq_D0c53eL16tyUQcTyKUyDaJIcS70cOH9yVThgSQ9j",
+  redirect: "https://hirenvshah123.github.io/vin-configurator/auth.html",
+  api: "/services/data/v66.0",
+  opportunityId: "006a500000oMMTJAA4",      // POC: quotes are created on the "VIN Excel Configurator Test" opportunity
+  pricebookId: "01sa50000009BIzAAM",
+  token: null, instance: null
+};
+
+function b64url(bytes) {
+  var s = ""; new Uint8Array(bytes).forEach(function (b) { s += String.fromCharCode(b); });
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function randomText(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return b64url(a); }
+
+// Sign in once per Excel session (Salesforce login window; nothing is stored on disk).
+function signIn() {
+  if (SF.token) return Promise.resolve();
+  var verifier = randomText(48), state = randomText(12);
+  return crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)).then(function (h) {
+    var url = SF.redirect + "?start=1&login=" + encodeURIComponent(SF.login) + "&client_id=" + encodeURIComponent(SF.clientId) +
+              "&challenge=" + b64url(h) + "&state=" + state;
+    return new Promise(function (resolve, reject) {
+      Office.context.ui.displayDialogAsync(url, { height: 70, width: 40 }, function (res) {
+        if (res.status !== Office.AsyncResultStatus.Succeeded) { reject(new Error("Could not open the sign-in window: " + res.error.message)); return; }
+        var dlg = res.value;
+        dlg.addEventHandler(Office.EventType.DialogMessageReceived, function (arg) {
+          dlg.close();
+          var m = JSON.parse(arg.message);
+          if (!m.code || m.state !== state) { reject(new Error("Sign-in cancelled or failed: " + (m.error_description || m.error || "no code"))); return; }
+          resolve(m.code);
+        });
+        dlg.addEventHandler(Office.EventType.DialogEventReceived, function () { reject(new Error("Sign-in window closed.")); });
+      });
+    });
+  }).then(function (code) {
+    var body = new URLSearchParams({ grant_type: "authorization_code", code: code, client_id: SF.clientId,
+                                     redirect_uri: SF.redirect, code_verifier: verifier });
+    return fetch(SF.login + "/services/oauth2/token", { method: "POST", body: body,
+      headers: { "Content-Type": "application/x-www-form-urlencoded" } });
+  }).then(function (r) { return r.json(); }).then(function (t) {
+    if (!t.access_token) throw new Error("Token request failed: " + (t.error_description || t.error || JSON.stringify(t)));
+    SF.token = t.access_token; SF.instance = t.instance_url;
+  });
+}
+
+function sf(path, method, body) {
+  return fetch(SF.instance + SF.api + path, { method: method || "GET",
+    headers: { "Authorization": "Bearer " + SF.token, "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined
+  }).then(function (r) {
+    return r.text().then(function (t) {
+      var j = t ? JSON.parse(t) : {};
+      if (r.status === 401) { SF.token = null; throw new Error("Salesforce session expired - click Send again to sign in."); }
+      if (!r.ok) throw new Error((Array.isArray(j) && j[0] ? j[0].message : JSON.stringify(j)));
+      return j;
+    });
+  });
+}
+function soql(q) { return sf("/query?q=" + encodeURIComponent(q)); }
+function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+function sendToSalesforce() {
+  if (busy) return;
+  busy = true; setSendEnabled(false);
+  var built, quoteId;
+  Excel.run(function (ctx) {
+    var q = ctx.workbook.worksheets.getItem("Quote");
+    return readGrid(ctx, q).then(function (g) { built = VinCore.buildPst(g, T.R0, "PENDING"); });
+  }).then(function () {
+    if (built.problems.length) throw new Error("Fix these first:\n" + built.problems.join("\n"));
+    status("Signing in to Salesforce…");
+    return signIn();
+  }).then(function () {
+    status("Creating the quote…");
+    var d = new Date(), stamp = d.toISOString().slice(0, 10) + " " + d.toTimeString().slice(0, 5);
+    return sf("/sobjects/Quote", "POST", { Name: "Excel quote " + stamp, OpportunityId: SF.opportunityId, Pricebook2Id: SF.pricebookId });
+  }).then(function (r) {
+    quoteId = r.id;
+    built.payload.graph.records[0].record.attributes.id = quoteId;
+    status("Adding " + built.lines + " lines…");
+    return sf("/connect/rev/sales-transaction/actions/place", "POST", built.payload);
+  }).then(function (res) {
+    if (!res || res.isSuccess === false || (res.errorResponse && res.errorResponse.length))
+      throw new Error("Salesforce rejected the lines: " + JSON.stringify((res && res.errorResponse) || res));
+    // the lines are written by Salesforce in the background; wait until they are all there (max ~40 s)
+    var tries = 0;
+    function poll() {
+      return soql("SELECT COUNT() FROM QuoteLineItem WHERE QuoteId='" + quoteId + "'").then(function (c) {
+        if (c.totalSize >= built.lines || ++tries > 20) return c.totalSize;
+        return wait(2000).then(poll);
+      });
+    }
+    return poll();
+  }).then(function (count) {
+    return soql("SELECT QuoteNumber, TotalPrice FROM Quote WHERE Id='" + quoteId + "'").then(function (r) {
+      var rec = r.records[0];
+      return showQuote(rec.QuoteNumber, quoteId, rec.TotalPrice, count, built.lines);
+    });
+  }).catch(fail).then(function () { busy = false; setSendEnabled(true); });
+}
+
+// Write the quote number big and bold at the top of the Quote sheet, linked to the Salesforce record.
+function showQuote(number, id, total, count, expected) {
+  var link = SF.instance.replace(".my.salesforce.com", ".lightning.force.com") + "/lightning/r/Quote/" + id + "/view";
+  return Excel.run(function (ctx) {
+    var q = ctx.workbook.worksheets.getItem("Quote");
+    var big = q.getRange("E1");
+    big.values = [["Salesforce Quote " + number]];
+    big.hyperlink = { address: link, textToDisplay: "Salesforce Quote " + number };
+    big.format.font.set({ name: "Arial", size: 20, bold: true, color: "#1F3864", underline: "None" });
+    q.getRange("1:1").format.rowHeight = 30;
+    var info = q.getRange("H1");
+    info.values = [["Total $" + Number(total || 0).toLocaleString() + "  ·  " + count + " lines  ·  sent " + new Date().toLocaleTimeString()]];
+    info.format.font.set({ name: "Arial", size: 10, bold: false, color: "#375623" });
+    return ctx.sync();
+  }).then(function () {
+    var ok = count >= expected;
+    document.getElementById("quote").innerHTML = '<div class="qnum">Quote ' + esc(number) + '</div>' +
+      '<div>' + count + " of " + expected + " lines · total $" + Number(total || 0).toLocaleString() + "</div>" +
+      '<a href="' + esc(link) + '" target="_blank">Open in Salesforce</a>';
+    status(ok ? "Quote " + number + " created in Salesforce." : "Quote " + number + " created, but only " + count + " of " + expected + " lines arrived - check it in Salesforce.");
+  });
+}
+function setSendEnabled(on) { var b = document.getElementById("send"); if (b) { b.disabled = !on; b.textContent = on ? "Send to Salesforce" : "Sending…"; } }

@@ -16,14 +16,22 @@
                  border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; cursor: pointer; font-size: 13px; text-align: left; }
     button.add:hover { background: #FFF2CC; border-color: #e0b800; }
     button.add span { color: #375623; }
+    #send { width: 100%; padding: 10px; margin: 4px 0 8px; font-size: 14px; font-weight: 600; color: #fff;
+            background: #0B5CAB; border: 0; border-radius: 6px; cursor: pointer; }
+    #send:disabled { background: #9ca3af; cursor: default; }
+    #quote { margin: 4px 0 8px; }
+    #quote .qnum { font-size: 22px; font-weight: 700; color: #1F3864; }
+    #status { white-space: pre-line; }
   </style>
 </head>
 <body>
   <h2>VIN Configurator</h2>
+  <button id="send">Send to Salesforce</button>
+  <div id="quote"></div>
   <div id="status">Loading…</div>
   <div id="options"><p class="hint">Select a row of a bundle to see optional items you can add.</p></div>
-  <script src="templates.js?v=6"></script>
-  <script src="core.js?v=6"></script>
-  <script src="taskpane.js?v=6"></script>
+  <script src="templates.js?v=7"></script>
+  <script src="core.js?v=7"></script>
+  <script src="taskpane.js?v=7"></script>
 </body>
 </html>
