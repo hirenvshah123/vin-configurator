@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="TaskPaneApp">
+  <Id>6f1d6c0e-6a55-4b0b-9a63-0b2b00000001</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>B2B-Matrix</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="VIN Configurator"/>
+  <Description DefaultValue="Configure Salesforce Revenue Cloud bundles in Excel: pick a bundle, its options fill in."/>
+  <IconUrl DefaultValue="https://hirenvshah123.github.io/vin-configurator/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://hirenvshah123.github.io/vin-configurator/icon-64.png"/>
+  <SupportUrl DefaultValue="https://b2b-matrix.com"/>
+  <AppDomains><AppDomain>https://hirenvshah123.github.io</AppDomain></AppDomains>
+  <Hosts><Host Name="Workbook"/></Hosts>
+  <DefaultSettings><SourceLocation DefaultValue="https://hirenvshah123.github.io/vin-configurator/taskpane.html"/></DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Workbook">
+        <DesktopFormFactor>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <OfficeTab id="TabHome">
+              <Group id="VinGroup">
+                <Label resid="GroupLabel"/>
+                <Icon><bt:Image size="16" resid="Icon16"/><bt:Image size="32" resid="Icon32"/><bt:Image size="80" resid="Icon80"/></Icon>
+                <Control xsi:type="Button" id="VinOpen">
+                  <Label resid="BtnLabel"/>
+                  <Supertip><Title resid="BtnLabel"/><Description resid="BtnTip"/></Supertip>
+                  <Icon><bt:Image size="16" resid="Icon16"/><bt:Image size="32" resid="Icon32"/><bt:Image size="80" resid="Icon80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>Office.AutoShowTaskpaneWithDocument</TaskpaneId><SourceLocation resid="Pane"/></Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Icon16" DefaultValue="https://hirenvshah123.github.io/vin-configurator/icon-16.png"/><bt:Image id="Icon32" DefaultValue="https://hirenvshah123.github.io/vin-configurator/icon-32.png"/><bt:Image id="Icon80" DefaultValue="https://hirenvshah123.github.io/vin-configurator/icon-80.png"/>
+      </bt:Images>
+      <bt:Urls><bt:Url id="Pane" DefaultValue="https://hirenvshah123.github.io/vin-configurator/taskpane.html"/></bt:Urls>
+      <bt:ShortStrings><bt:String id="GroupLabel" DefaultValue="VIN"/><bt:String id="BtnLabel" DefaultValue="VIN Configurator"/></bt:ShortStrings>
+      <bt:LongStrings><bt:String id="BtnTip" DefaultValue="Open the bundle configurator panel."/></bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>

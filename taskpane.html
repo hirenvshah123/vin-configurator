@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VIN Configurator</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <style>
+    body { font-family: Segoe UI, Arial, sans-serif; font-size: 13px; margin: 12px; color: #1f2937; }
+    h2 { font-size: 15px; color: #1F3864; margin: 0 0 4px; }
+    h3 { font-size: 14px; margin: 14px 0 4px; }
+    h4 { font-size: 12px; color: #6b7280; text-transform: uppercase; letter-spacing: .03em; margin: 10px 0 4px; }
+    .hint { color: #6b7280; }
+    #status { background: #EEF4FB; border-radius: 6px; padding: 8px; margin: 8px 0; }
+    button.add { display: flex; justify-content: space-between; width: 100%; padding: 7px 9px; margin: 3px 0;
+                 border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; cursor: pointer; font-size: 13px; text-align: left; }
+    button.add:hover { background: #FFF2CC; border-color: #e0b800; }
+    button.add span { color: #375623; }
+  </style>
+</head>
+<body>
+  <h2>VIN Configurator</h2>
+  <div id="status">Loading…</div>
+  <div id="options"><p class="hint">Select a row of a bundle to see optional items you can add.</p></div>
+  <script src="templates.js"></script>
+  <script src="core.js"></script>
+  <script src="taskpane.js"></script>
+</body>
+</html>
