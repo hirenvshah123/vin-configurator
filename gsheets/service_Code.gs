@@ -576,7 +576,7 @@ function addOption(req) {
   try {
     var ss = SpreadsheetApp.openById(req.id), sh = ss.getSheetByName("Quote"), cat = loadCatalog(ss);
     var g = readGrid(sh), row = 0;
-    for (var r = R0; r <= g.length; r++) if (String(g[r - 1][8]) === req.key) { row = r; break; }
+    for (var r = R0; r <= g.length; r++) if (String(g[r - 1][8]) === req.bundleKey) { row = r; break; }
     if (!row) return { ok: false, error: "That bundle is no longer on the sheet - refresh the list." };
     addChoice(sh, cat, row, req.group, req.option);
     SpreadsheetApp.flush();
