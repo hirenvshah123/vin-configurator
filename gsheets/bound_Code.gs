@@ -287,12 +287,17 @@ function onItem(sh, cat, row, value, oldValue) {
 function onAdd(sh, cat, row, value) {
   if (!value || value === ADD_PROMPT) return;
   var g = readGrid(sh), b = g[row - 1], code = String(b[COL.M - 1] || ""), key = String(b[COL.I - 1] || "");
-  var picked = pickedUnder(g, key);
-  var choice = VinCore.optionalChoices(cat, code, picked).filter(function (o) { return addLabel(o) === value; })[0];
+  var choice = VinCore.optionalChoices(cat, code, pickedUnder(g, key)).filter(function (o) { return addLabel(o) === value; })[0];
   if (!choice) { refreshChoices(sh, cat); return; }
+  addChoice(sh, cat, row, choice.group, choice.option);
+}
+
+// Add one optional item under the bundle on `row` (used by the in-sheet dropdown and by the Salesforce side panel).
+function addChoice(sh, cat, row, group, option) {
+  var g = readGrid(sh), b = g[row - 1], code = String(b[COL.M - 1] || ""), key = String(b[COL.I - 1] || "");
   var lastRow = row;
   g.forEach(function (w, i) { if (String(w[COL.I - 1] || "").indexOf(key + "/") === 0) lastRow = Math.max(lastRow, i + 1); });
-  var plan = VinCore.planAddOption(cat, code, choice.group, choice.option, depthOf(b[COL.B - 1]) + 1);
+  var plan = VinCore.planAddOption(cat, code, group, option, depthOf(b[COL.B - 1]) + 1);
   sh.insertRowsAfter(lastRow, plan.length);
   writePlan(sh, cat, lastRow + 1, plan, row, null, 0);
   refreshChoices(sh, cat);
@@ -331,6 +336,7 @@ function writePlan(sh, cat, start, plan, parentRowForMinus1, topKey, insertBelow
     if (p.template === "ROOT") { line[COL.D - 1] = 1; line[COL.I - 1] = topKey; line[COL.J - 1] = ""; }
     values.push(line);
   });
+  sh.getRange(start, 1, plan.length, 22).clearDataValidations();      // inserted rows inherit the row above's dropdowns
   sh.getRange(start, 1, plan.length, 22).setValues(values);       // strings starting with "=" become formulas
   plan.forEach(function (p, i) { style(sh, cat, start + i, p); });
 }
@@ -350,7 +356,7 @@ function style(sh, cat, r, p) {
   sh.getRange(r, COL.A).setHorizontalAlignment("center"); sh.getRange(r, COL.D).setHorizontalAlignment("center");
 }
 
-function addLabel(o) { return "+ " + o.name + "  ·  $" + Math.round(o.price).toLocaleString("en-US"); }
+function addLabel(o) { return "＋ " + o.name + "  ·  $" + Math.round(o.price).toLocaleString("en-US"); }
 function depthOf(b) { var m = /^(\s*)/.exec(String(b || "")); return Math.round(m[1].length / 6); }
 function pickedUnder(g, key) {
   var picked = {};
