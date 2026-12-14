@@ -1,0 +1,615 @@
+{
+ "system": "SAP S/4HANA (demo endpoint; same contract for NetSuite or any ERP)",
+ "company": "1000",
+ "currency": "USD",
+ "products": [
+  {
+   "material": "VIN-MEM-16",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 55,
+   "liveLandedCost": 62,
+   "costTrend90d": [
+    54,
+    55,
+    55,
+    56,
+    58,
+    60,
+    61,
+    62
+   ],
+   "availableToPromise": 120,
+   "leadTimeDays": 5,
+   "note": "DRAM spot price up 12.7% in 90 days"
+  },
+  {
+   "material": "VIN-MEM-32",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 159.6,
+   "liveLandedCost": 159.6,
+   "costTrend90d": [
+    159.6,
+    159.6,
+    159.6,
+    159.6,
+    159.6,
+    159.6,
+    159.6,
+    159.6
+   ],
+   "availableToPromise": 150,
+   "leadTimeDays": 7,
+   "note": null
+  },
+  {
+   "material": "VIN-MEM-64",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 322.4,
+   "liveLandedCost": 322.4,
+   "costTrend90d": [
+    322.4,
+    322.4,
+    322.4,
+    322.4,
+    322.4,
+    322.4,
+    322.4,
+    322.4
+   ],
+   "availableToPromise": 150,
+   "leadTimeDays": 7,
+   "note": null
+  },
+  {
+   "material": "VIN-SCR-15",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 176,
+   "liveLandedCost": 180,
+   "costTrend90d": [
+    176,
+    176,
+    177,
+    178,
+    178,
+    179,
+    180,
+    180
+   ],
+   "availableToPromise": 34,
+   "leadTimeDays": 24,
+   "note": "34 in Fremont DC; 60 arriving 2027-01-20"
+  },
+  {
+   "material": "VIN-SCR-17",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 246.5,
+   "liveLandedCost": 246.5,
+   "costTrend90d": [
+    246.5,
+    246.5,
+    246.5,
+    246.5,
+    246.5,
+    246.5,
+    246.5,
+    246.5
+   ],
+   "availableToPromise": 150,
+   "leadTimeDays": 7,
+   "note": null
+  },
+  {
+   "material": "VIN-CPU-U5",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 152,
+   "liveLandedCost": 150,
+   "costTrend90d": [
+    156,
+    155,
+    154,
+    153,
+    152,
+    151,
+    150,
+    150
+   ],
+   "availableToPromise": 400,
+   "leadTimeDays": 3,
+   "note": null
+  },
+  {
+   "material": "VIN-CPU-U7",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 237.9,
+   "liveLandedCost": 237.9,
+   "costTrend90d": [
+    237.9,
+    237.9,
+    237.9,
+    237.9,
+    237.9,
+    237.9,
+    237.9,
+    237.9
+   ],
+   "availableToPromise": 150,
+   "leadTimeDays": 7,
+   "note": null
+  },
+  {
+   "material": "VIN-CPU-U9",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 346.5,
+   "liveLandedCost": 346.5,
+   "costTrend90d": [
+    346.5,
+    346.5,
+    346.5,
+    346.5,
+    346.5,
+    346.5,
+    346.5,
+    346.5
+   ],
+   "availableToPromise": 150,
+   "leadTimeDays": 7,
+   "note": null
+  },
+  {
+   "material": "VIN-ADD-OFFICE",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 105,
+   "liveLandedCost": 108,
+   "costTrend90d": [
+    105,
+    105,
+    106,
+    106,
+    107,
+    107,
+    108,
+    108
+   ],
+   "availableToPromise": 9999,
+   "leadTimeDays": 0,
+   "note": "Software license pass-through; vendor price rise Jan 1"
+  },
+  {
+   "material": "VIN-ADD-DOCK",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 96,
+   "liveLandedCost": 95,
+   "costTrend90d": [
+    97,
+    97,
+    96,
+    96,
+    96,
+    95,
+    95,
+    95
+   ],
+   "availableToPromise": 210,
+   "leadTimeDays": 4,
+   "note": null
+  },
+  {
+   "material": "VIN-ADD-BAG",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 26.55,
+   "liveLandedCost": 26.55,
+   "costTrend90d": [
+    26.55,
+    26.55,
+    26.55,
+    26.55,
+    26.55,
+    26.55,
+    26.55,
+    26.55
+   ],
+   "availableToPromise": 150,
+   "leadTimeDays": 7,
+   "note": null
+  },
+  {
+   "material": "SVW-MEM-32",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 208.0,
+   "liveLandedCost": 208.0,
+   "costTrend90d": [
+    208.0,
+    208.0,
+    208.0,
+    208.0,
+    208.0,
+    208.0,
+    208.0,
+    208.0
+   ],
+   "availableToPromise": 150,
+   "leadTimeDays": 7,
+   "note": null
+  },
+  {
+   "material": "SVW-MEM-64",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 348.1,
+   "liveLandedCost": 348.1,
+   "costTrend90d": [
+    348.1,
+    348.1,
+    348.1,
+    348.1,
+    348.1,
+    348.1,
+    348.1,
+    348.1
+   ],
+   "availableToPromise": 150,
+   "leadTimeDays": 7,
+   "note": null
+  },
+  {
+   "material": "SVW-MEM-128",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 736.0,
+   "liveLandedCost": 736.0,
+   "costTrend90d": [
+    736.0,
+    736.0,
+    736.0,
+    736.0,
+    736.0,
+    736.0,
+    736.0,
+    736.0
+   ],
+   "availableToPromise": 150,
+   "leadTimeDays": 7,
+   "note": null
+  },
+  {
+   "material": "SVW-MEM-256",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 1237.5,
+   "liveLandedCost": 1237.5,
+   "costTrend90d": [
+    1237.5,
+    1237.5,
+    1237.5,
+    1237.5,
+    1237.5,
+    1237.5,
+    1237.5,
+    1237.5
+   ],
+   "availableToPromise": 150,
+   "leadTimeDays": 7,
+   "note": null
+  },
+  {
+   "material": "SVW-MEM-512",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 2684.0,
+   "liveLandedCost": 2684.0,
+   "costTrend90d": [
+    2684.0,
+    2684.0,
+    2684.0,
+    2684.0,
+    2684.0,
+    2684.0,
+    2684.0,
+    2684.0
+   ],
+   "availableToPromise": 150,
+   "leadTimeDays": 7,
+   "note": null
+  },
+  {
+   "material": "SVW-GPU-2000",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 457.5,
+   "liveLandedCost": 457.5,
+   "costTrend90d": [
+    457.5,
+    457.5,
+    457.5,
+    457.5,
+    457.5,
+    457.5,
+    457.5,
+    457.5
+   ],
+   "availableToPromise": 150,
+   "leadTimeDays": 7,
+   "note": null
+  },
+  {
+   "material": "SVW-GPU-4000",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 787.5,
+   "liveLandedCost": 787.5,
+   "costTrend90d": [
+    787.5,
+    787.5,
+    787.5,
+    787.5,
+    787.5,
+    787.5,
+    787.5,
+    787.5
+   ],
+   "availableToPromise": 150,
+   "leadTimeDays": 7,
+   "note": null
+  },
+  {
+   "material": "SVW-GPU-5000",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 2560.0,
+   "liveLandedCost": 2560.0,
+   "costTrend90d": [
+    2560.0,
+    2560.0,
+    2560.0,
+    2560.0,
+    2560.0,
+    2560.0,
+    2560.0,
+    2560.0
+   ],
+   "availableToPromise": 150,
+   "leadTimeDays": 7,
+   "note": null
+  },
+  {
+   "material": "SVW-GPU-6000",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 4420.0,
+   "liveLandedCost": 4420.0,
+   "costTrend90d": [
+    4420.0,
+    4420.0,
+    4420.0,
+    4420.0,
+    4420.0,
+    4420.0,
+    4420.0,
+    4420.0
+   ],
+   "availableToPromise": 150,
+   "leadTimeDays": 7,
+   "note": null
+  },
+  {
+   "material": "SVW-CPU-W5",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 928.0,
+   "liveLandedCost": 928.0,
+   "costTrend90d": [
+    928.0,
+    928.0,
+    928.0,
+    928.0,
+    928.0,
+    928.0,
+    928.0,
+    928.0
+   ],
+   "availableToPromise": 150,
+   "leadTimeDays": 7,
+   "note": null
+  },
+  {
+   "material": "SVW-CPU-W7",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 1740.0,
+   "liveLandedCost": 1740.0,
+   "costTrend90d": [
+    1740.0,
+    1740.0,
+    1740.0,
+    1740.0,
+    1740.0,
+    1740.0,
+    1740.0,
+    1740.0
+   ],
+   "availableToPromise": 150,
+   "leadTimeDays": 7,
+   "note": null
+  },
+  {
+   "material": "SVW-CPU-W9",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 3658.0,
+   "liveLandedCost": 3658.0,
+   "costTrend90d": [
+    3658.0,
+    3658.0,
+    3658.0,
+    3658.0,
+    3658.0,
+    3658.0,
+    3658.0,
+    3658.0
+   ],
+   "availableToPromise": 150,
+   "leadTimeDays": 7,
+   "note": null
+  },
+  {
+   "material": "SVW-CPU-TR75",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 2400.0,
+   "liveLandedCost": 2400.0,
+   "costTrend90d": [
+    2400.0,
+    2400.0,
+    2400.0,
+    2400.0,
+    2400.0,
+    2400.0,
+    2400.0,
+    2400.0
+   ],
+   "availableToPromise": 150,
+   "leadTimeDays": 7,
+   "note": null
+  },
+  {
+   "material": "SVW-CPU-TR95",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 6200.0,
+   "liveLandedCost": 6200.0,
+   "costTrend90d": [
+    6200.0,
+    6200.0,
+    6200.0,
+    6200.0,
+    6200.0,
+    6200.0,
+    6200.0,
+    6200.0
+   ],
+   "availableToPromise": 150,
+   "leadTimeDays": 7,
+   "note": null
+  },
+  {
+   "material": "SVW-SSD-1",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 68.4,
+   "liveLandedCost": 68.4,
+   "costTrend90d": [
+    68.4,
+    68.4,
+    68.4,
+    68.4,
+    68.4,
+    68.4,
+    68.4,
+    68.4
+   ],
+   "availableToPromise": 150,
+   "leadTimeDays": 7,
+   "note": null
+  },
+  {
+   "material": "SVW-SSD-2",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 127.6,
+   "liveLandedCost": 127.6,
+   "costTrend90d": [
+    127.6,
+    127.6,
+    127.6,
+    127.6,
+    127.6,
+    127.6,
+    127.6,
+    127.6
+   ],
+   "availableToPromise": 150,
+   "leadTimeDays": 7,
+   "note": null
+  },
+  {
+   "material": "SVW-SSD-4",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 252.0,
+   "liveLandedCost": 252.0,
+   "costTrend90d": [
+    252.0,
+    252.0,
+    252.0,
+    252.0,
+    252.0,
+    252.0,
+    252.0,
+    252.0
+   ],
+   "availableToPromise": 150,
+   "leadTimeDays": 7,
+   "note": null
+  },
+  {
+   "material": "SVW-SSD-8",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 576.0,
+   "liveLandedCost": 576.0,
+   "costTrend90d": [
+    576.0,
+    576.0,
+    576.0,
+    576.0,
+    576.0,
+    576.0,
+    576.0,
+    576.0
+   ],
+   "availableToPromise": 150,
+   "leadTimeDays": 7,
+   "note": null
+  }
+ ],
+ "customers": [
+  {
+   "account": "VersaTech",
+   "erpCustomerId": "CUST-100482",
+   "creditLimit": 120000,
+   "openAR": 71200,
+   "overdueAR": 38500,
+   "oldestOverdueDays": 41,
+   "paymentTermsDays": 30,
+   "avgDaysToPay": 52,
+   "lastPaymentDate": "2026-11-02",
+   "invoices": [
+    {
+     "invoice": "9000014471",
+     "amount": 38500,
+     "dueDate": "2026-11-03",
+     "daysOverdue": 41
+    },
+    {
+     "invoice": "9000014689",
+     "amount": 21300,
+     "dueDate": "2026-12-28",
+     "daysOverdue": 0
+    },
+    {
+     "invoice": "9000014702",
+     "amount": 11400,
+     "dueDate": "2027-01-05",
+     "daysOverdue": 0
+    }
+   ]
+  },
+  {
+   "account": "Acme",
+   "erpCustomerId": "CUST-100017",
+   "creditLimit": 250000,
+   "openAR": 42000,
+   "overdueAR": 0,
+   "oldestOverdueDays": 0,
+   "paymentTermsDays": 30,
+   "avgDaysToPay": 27,
+   "lastPaymentDate": "2026-12-08",
+   "invoices": []
+  },
+  {
+   "account": "Cloud Kicks",
+   "erpCustomerId": "CUST-100233",
+   "creditLimit": 180000,
+   "openAR": 15500,
+   "overdueAR": 0,
+   "oldestOverdueDays": 0,
+   "paymentTermsDays": 30,
+   "avgDaysToPay": 31,
+   "lastPaymentDate": "2026-12-01",
+   "invoices": []
+  }
+ ]
+}
