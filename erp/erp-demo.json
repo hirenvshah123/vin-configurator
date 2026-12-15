@@ -553,6 +553,63 @@
    "availableToPromise": 150,
    "leadTimeDays": 7,
    "note": null
+  },
+  {
+   "material": "VIN-WAR-1Y",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 14,
+   "liveLandedCost": 14,
+   "costTrend90d": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "availableToPromise": 9999,
+   "leadTimeDays": 0,
+   "note": "Service contract: delivered by VIN service partner"
+  },
+  {
+   "material": "VIN-WAR-3Y",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 34,
+   "liveLandedCost": 34,
+   "costTrend90d": [
+    34,
+    34,
+    34,
+    34,
+    34,
+    34,
+    34,
+    34
+   ],
+   "availableToPromise": 9999,
+   "leadTimeDays": 0,
+   "note": "Service contract: delivered by VIN service partner"
+  },
+  {
+   "material": "VIN-ADP",
+   "plant": "1000 Fremont DC",
+   "standardCostInSalesforce": 31,
+   "liveLandedCost": 31,
+   "costTrend90d": [
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31,
+    31
+   ],
+   "availableToPromise": 9999,
+   "leadTimeDays": 0,
+   "note": "Service contract: delivered by VIN service partner"
   }
  ],
  "customers": [
